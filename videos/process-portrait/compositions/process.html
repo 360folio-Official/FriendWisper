@@ -1,0 +1,85 @@
+<template>
+  <style>
+    /* Phone version: the page text sits over the top ~60%, the conveyor runs along the bottom */
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 82%, rgba(44, 178, 255, 0.28), transparent 50%),
+        linear-gradient(170deg, #032348 0%, #032348 45%, #02479d 100%);
+    }
+    #pp-ring {
+      position: absolute; width: 1300px; height: 1300px; left: 330px; top: -560px;
+      border-radius: 50%; border: 30px solid transparent;
+      border-top-color: rgba(44, 178, 255, 0.35); border-bottom-color: rgba(14, 110, 216, 0.35);
+    }
+    #pp-track { position: absolute; left: 0; top: 1100px; display: flex; gap: 50px; padding-left: 60px; }
+    .card {
+      flex: none; width: 560px; padding: 16px; border-radius: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+    .card img { display: block; width: 524px; height: 350px; object-fit: cover; border-radius: 16px; }
+    .label {
+      display: flex; align-items: baseline; gap: 18px; padding: 20px 8px 6px;
+      font-family: "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .label b { color: #2cb2ff; font-size: 38px; font-weight: 400; }
+    .label span { color: #ffffff; font-size: 42px; }
+    #pp-belt {
+      position: absolute; left: 0; top: 1572px; width: 4800px; height: 36px;
+      background: repeating-linear-gradient(90deg, #0e6ed8 0 30px, #02479d 30px 60px);
+      border-top: 4px solid #2cb2ff;
+    }
+    #pp-frame {
+      position: absolute; left: 0; right: 0; top: 1608px; height: 110px;
+      background: linear-gradient(#021a38, rgba(2, 26, 56, 0));
+    }
+    .roller {
+      position: absolute; top: 1616px; width: 76px; height: 76px; border-radius: 50%;
+      background: #032348; border: 5px solid #0e6ed8;
+    }
+    .roller::before, .roller::after {
+      content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 6px; margin-left: -3px;
+      background: #2cb2ff; border-radius: 3px;
+    }
+    .roller::after { transform: rotate(90deg); }
+  </style>
+
+  <div id="root" data-composition-id="process" data-width="1080" data-height="1800">
+    <div id="pp-ring"></div>
+    <div id="pp-belt" data-layout-allow-overflow data-layout-ignore></div>
+    <div id="pp-frame"></div>
+    <div id="pp-rollers">
+      <div class="roller" style="left:40px"></div>
+      <div class="roller" style="left:250px"></div>
+      <div class="roller" style="left:460px"></div>
+      <div class="roller" style="left:670px"></div>
+      <div class="roller" style="left:880px"></div>
+    </div>
+    <div id="pp-track" data-layout-allow-overflow data-layout-ignore>
+      <div class="card"><img src="assets/process-selection.jpg" alt=""><div class="label"><b>01</b><span>Selection</span></div></div>
+      <div class="card"><img src="assets/factory-sorting.jpg" alt=""><div class="label"><b>02</b><span>Sorting</span></div></div>
+      <div class="card"><img src="assets/quality-hands.jpg" alt=""><div class="label"><b>03</b><span>Cutting</span></div></div>
+      <div class="card"><img src="assets/process-inspection.jpg" alt=""><div class="label"><b>04</b><span>Inspection</span></div></div>
+      <div class="card"><img src="assets/process-pressing.jpg" alt=""><div class="label"><b>05</b><span>Packing</span></div></div>
+      <div class="card"><img src="assets/process-export.jpg" alt=""><div class="label"><b>06</b><span>Export</span></div></div>
+      <div class="card"><img src="assets/process-selection.jpg" alt=""><div class="label"><b>01</b><span>Selection</span></div></div>
+      <div class="card"><img src="assets/factory-sorting.jpg" alt=""><div class="label"><b>02</b><span>Sorting</span></div></div>
+    </div>
+  </div>
+
+  <script>
+    // Seamless 18 s loop: cards and belt travel exactly one set (6 × 610 px) at constant speed;
+    // two extra cards cover the 1080 px frame at the end of the run.
+    const LOOP = 18;
+    const SET = 6 * (560 + 50);
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pp-track", { x: 0 }, { x: -SET, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo("#pp-belt", { x: 0 }, { x: -SET, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo(".roller", { rotation: 0 }, { rotation: -360 * 15, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo("#pp-ring", { rotation: 0 }, { rotation: 180, duration: LOOP, ease: "none" }, 0);
+    window.__timelines["process"] = tl;
+  </script>
+</template>

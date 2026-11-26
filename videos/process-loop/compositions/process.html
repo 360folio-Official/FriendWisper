@@ -1,0 +1,93 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 70% 75%, rgba(44, 178, 255, 0.22), transparent 55%),
+        linear-gradient(120deg, #032348 0%, #02479d 100%);
+    }
+    #pr-ring {
+      position: absolute; width: 1200px; height: 1200px; left: 1180px; top: -300px;
+      border-radius: 50%; border: 26px solid transparent;
+      border-top-color: rgba(44, 178, 255, 0.4); border-bottom-color: rgba(14, 110, 216, 0.4);
+    }
+    /* Conveyor: six step cards riding a belt, travelling one full set per loop */
+    #pr-track { position: absolute; left: 0; top: 120px; display: flex; gap: 60px; padding-left: 30px; }
+    .card {
+      flex: none; width: 400px; padding: 14px; border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+    }
+    .card img { display: block; width: 372px; height: 248px; object-fit: cover; border-radius: 12px; }
+    .label {
+      display: flex; align-items: baseline; gap: 14px; padding: 16px 6px 4px;
+      font-family: "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .label b { color: #2cb2ff; font-size: 26px; font-weight: 400; }
+    .label span { color: #ffffff; font-size: 28px; }
+    #pr-belt {
+      position: absolute; left: 0; top: 476px; width: 4800px; height: 26px;
+      background:
+        repeating-linear-gradient(90deg, #0e6ed8 0 30px, #02479d 30px 60px);
+      border-top: 3px solid #2cb2ff;
+    }
+    #pr-frame {
+      position: absolute; left: 0; right: 0; top: 502px; height: 70px;
+      background: linear-gradient(#021a38, rgba(2, 26, 56, 0));
+    }
+    .roller {
+      position: absolute; top: 508px; width: 56px; height: 56px; border-radius: 50%;
+      background: #032348; border: 4px solid #0e6ed8;
+    }
+    .roller::before, .roller::after {
+      content: ""; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 4px; margin-left: -2px;
+      background: #2cb2ff; border-radius: 2px;
+    }
+    .roller::after { transform: rotate(90deg); }
+  </style>
+
+  <div id="root" data-composition-id="process" data-width="1920" data-height="720">
+    <div id="pr-ring"></div>
+    <div id="pr-belt" data-layout-allow-overflow data-layout-ignore></div>
+    <div id="pr-frame"></div>
+    <div id="pr-rollers">
+      <div class="roller" style="left:40px"></div>
+      <div class="roller" style="left:280px"></div>
+      <div class="roller" style="left:520px"></div>
+      <div class="roller" style="left:760px"></div>
+      <div class="roller" style="left:1000px"></div>
+      <div class="roller" style="left:1240px"></div>
+      <div class="roller" style="left:1480px"></div>
+      <div class="roller" style="left:1720px"></div>
+    </div>
+    <div id="pr-track" data-layout-allow-overflow data-layout-ignore>
+      <div class="card"><img src="assets/process-selection.jpg" alt=""><div class="label"><b>01</b><span>Selection</span></div></div>
+      <div class="card"><img src="assets/factory-sorting.jpg" alt=""><div class="label"><b>02</b><span>Sorting</span></div></div>
+      <div class="card"><img src="assets/quality-hands.jpg" alt=""><div class="label"><b>03</b><span>Cutting</span></div></div>
+      <div class="card"><img src="assets/process-inspection.jpg" alt=""><div class="label"><b>04</b><span>Inspection</span></div></div>
+      <div class="card"><img src="assets/process-pressing.jpg" alt=""><div class="label"><b>05</b><span>Packing</span></div></div>
+      <div class="card"><img src="assets/process-export.jpg" alt=""><div class="label"><b>06</b><span>Export</span></div></div>
+      <div class="card"><img src="assets/process-selection.jpg" alt=""><div class="label"><b>01</b><span>Selection</span></div></div>
+      <div class="card"><img src="assets/factory-sorting.jpg" alt=""><div class="label"><b>02</b><span>Sorting</span></div></div>
+      <div class="card"><img src="assets/quality-hands.jpg" alt=""><div class="label"><b>03</b><span>Cutting</span></div></div>
+      <div class="card"><img src="assets/process-inspection.jpg" alt=""><div class="label"><b>04</b><span>Inspection</span></div></div>
+      <div class="card"><img src="assets/process-pressing.jpg" alt=""><div class="label"><b>05</b><span>Packing</span></div></div>
+      <div class="card"><img src="assets/process-export.jpg" alt=""><div class="label"><b>06</b><span>Export</span></div></div>
+    </div>
+  </div>
+
+  <script>
+    // Seamless 18 s loop: cards and belt move one full set (6 × 460 px) at constant speed,
+    // rollers turn a whole number of times, ring a half turn (it is two-fold symmetric).
+    const LOOP = 18;
+    const SET = 6 * (400 + 60);
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pr-track", { x: 0 }, { x: -SET, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo("#pr-belt", { x: 0 }, { x: -SET, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo(".roller", { rotation: 0 }, { rotation: -360 * 15, duration: LOOP, ease: "none" }, 0);
+    tl.fromTo("#pr-ring", { rotation: 0 }, { rotation: 180, duration: LOOP, ease: "none" }, 0);
+    window.__timelines["process"] = tl;
+  </script>
+</template>

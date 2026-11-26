@@ -1,0 +1,16 @@
+# Source documents and the earlier prototype stay local
+*.pdf
+*.zip
+FriendWipers_Website_Prototype/
+
+# Local tooling
+.claude/
+
+# HyperFrames working files (raw renders and check/snapshot artifacts)
+videos/*/renders/
+videos/*/.hyperframes/
+node_modules/
+
+# OS clutter
+Thumbs.db
+.DS_Store

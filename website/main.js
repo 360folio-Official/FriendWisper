@@ -53,13 +53,69 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 window.addEventListener('resize', runScroll);
 
+// Tag inner-page elements for scroll effects before the observers start
+if (!reduceMotion) {
+  document.querySelectorAll('.product:not(.spec-card), .pill, .checks li, .partner-list li, .contact-list li')
+    .forEach(el => el.classList.add('reveal'));
+  document.querySelectorAll('.checks li, .partner-list li, .contact-list li')
+    .forEach(el => el.classList.add('side'));
+
+  // Industries: each tile is wiped open; rows alternate direction, columns cascade
+  const grid = document.querySelector('.industry-grid');
+  if (grid) {
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    [...grid.children].forEach((fig, i) => {
+      fig.classList.remove('reveal');
+      fig.classList.add('wipe');
+      fig.dataset.from = Math.floor(i / cols) % 2 ? 'right' : 'left';
+      fig.dataset.col = i % cols;
+      fig.style.setProperty('--d', `${(i % cols) * 130}ms`);
+      fig.insertAdjacentHTML('afterbegin', '<span class="wiper" aria-hidden="true"></span>');
+    });
+  }
+  document.querySelectorAll('.duo').forEach(duo => {
+    duo.classList.remove('reveal');
+    [...duo.children].forEach((img, i) => {
+      img.classList.add('wipe');
+      img.dataset.from = i ? 'right' : 'left';
+      img.style.setProperty('--d', `${i * 160}ms`);
+    });
+  });
+  document.querySelectorAll('.split-media img, .steps img, .export-strip img').forEach(img => {
+    img.classList.add('wipe');
+    if (img.classList.contains('inset')) { img.dataset.from = 'right'; img.style.setProperty('--d', '350ms'); }
+  });
+  document.querySelectorAll('.banner.reveal').forEach(b => { b.classList.remove('reveal'); b.classList.add('grow'); });
+}
+
 // Reveal on scroll, staggered within each group of siblings
 const reveals = document.querySelectorAll('.reveal');
 reveals.forEach(el => {
   const sibs = [...el.parentElement.children].filter(c => c.classList.contains('reveal'));
   const i = sibs.indexOf(el);
-  if (sibs.length > 1 && i > 0) el.style.transitionDelay = `${Math.min(i, 6) * 90}ms`;
+  if (sibs.length > 1 && i > 0) {
+    const d = `${Math.min(i, 6) * 90}ms`;
+    el.style.transitionDelay = d;
+    el.style.setProperty('--d', d);
+  }
 });
+
+// Wipe and grow reveals. These start fully clipped, which IntersectionObserver
+// counts as invisible, so they are triggered from the scroll position instead.
+let pendingWipes = [...document.querySelectorAll('.wipe, .grow')];
+if (reduceMotion) {
+  pendingWipes.forEach(el => el.classList.add('in'));
+} else {
+  scrollHandlers.push(() => {
+    if (!pendingWipes.length) return;
+    const line = window.innerHeight * 0.88;
+    pendingWipes = pendingWipes.filter(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < line && r.bottom > 0) { el.classList.add('in'); return false; }
+      return true;
+    });
+  });
+}
 const markDone = el => {
   el.classList.add('done');
   el.style.transitionDelay = '';
@@ -102,18 +158,36 @@ if (counters.length && 'IntersectionObserver' in window) {
   counters.forEach(el => co.observe(el));
 }
 
-// Home hero: text drifts up and fades, video eases in as you scroll past
-const hero = document.querySelector('.hero');
-const heroInner = document.querySelector('[data-hero-parallax]');
-const heroVideo = hero?.querySelector('.hero-video');
-if (hero && heroInner && !reduceMotion) {
+// Heroes: text drifts down and fades, the background zooms or slides as you scroll past
+document.querySelectorAll('.hero, .page-hero').forEach(hero => {
+  const inner = hero.querySelector('.hero-inner, .page-hero-inner');
+  const video = hero.querySelector('.hero-video');
+  const bg = hero.querySelector('.hero-bg');
+  if (!inner || reduceMotion) return;
   scrollHandlers.push(y => {
     const h = hero.offsetHeight;
     if (y > h) return;
     const p = y / h;
-    heroInner.style.transform = `translate3d(0, ${y * 0.3}px, 0)`;
-    heroInner.style.opacity = clamp(1 - p * 1.3, 0, 1);
-    if (heroVideo) heroVideo.style.transform = `scale(${1 + p * 0.08})`;
+    inner.style.transform = `translate3d(0, ${y * 0.3}px, 0)`;
+    inner.style.opacity = clamp(1 - p * 1.3, 0, 1);
+    if (video) video.style.transform = `scale(${1 + p * 0.08})`;
+    if (bg) bg.style.transform = `translate3d(0, ${y * 0.4}px, 0) scale(${1.05 + p * 0.1})`;
+  });
+});
+
+// Industries: alternate columns drift at different speeds
+const industryTiles = document.querySelectorAll('.industry[data-col]');
+if (industryTiles.length && !reduceMotion) {
+  scrollHandlers.push(() => {
+    const vh = window.innerHeight;
+    const speed = window.innerWidth > 640 ? 0.07 : 0.035;
+    industryTiles.forEach(fig => {
+      if (Number(fig.dataset.col) % 2 === 0) return;
+      const r = fig.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      const offset = (r.top + r.height / 2 - vh / 2) * -speed;
+      fig.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    });
   });
 }
 
@@ -218,7 +292,7 @@ chips.forEach(chip => chip.addEventListener('click', () => {
     const show = f === 'all' || p.dataset.cat === f || p.dataset.cat === 'all';
     p.classList.toggle('hidden', !show);
     p.classList.remove('pop');
-    if (show) { void p.offsetWidth; p.classList.add('pop'); }
+    if (show) { p.classList.add('in', 'done'); void p.offsetWidth; p.classList.add('pop'); }
   });
 }));
 

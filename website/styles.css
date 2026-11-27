@@ -666,6 +666,88 @@ p { margin: 0 0 1em; }
 }
 .product.pop { animation: fadeUp .4s ease both; }
 
+/* ===== Inner-page scroll effects ===== */
+
+/* Page hero entrance */
+.page-hero-inner > div > * { opacity: 0; animation: fadeUp .8s ease forwards; }
+.page-hero-inner > div > :nth-child(2) { animation-delay: .1s; }
+.page-hero-inner > div > :nth-child(3) { animation-delay: .2s; }
+.page-hero-inner > div > :nth-child(4) { animation-delay: .35s; }
+.page-hero-side { opacity: 0; animation: sideIn 1.1s cubic-bezier(.2,.8,.2,1) .3s forwards, floaty 6s ease-in-out 1.4s infinite; }
+@keyframes sideIn { from { opacity: 0; transform: translateX(60px) rotate(3deg) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.page-hero .hero-bg { will-change: transform; }
+
+/* Eyebrow line draws in when its block is revealed */
+.reveal .eyebrow::before { transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s ease .35s; }
+.reveal.in .eyebrow::before { transform: none; }
+
+/* Items that slide in from the side */
+.reveal.side { transform: translateX(-32px); }
+.reveal.side.in { transform: none; }
+
+/* Wipe reveal: a brand-coloured bar sweeps across and uncovers the image */
+.wipe { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.77,0,.18,1) var(--d, 0ms); }
+.wipe[data-from="right"] { clip-path: inset(0 0 0 100%); }
+.wipe.in { clip-path: inset(0 0 0 0); }
+.wiper {
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 26%;
+  background: linear-gradient(90deg, rgba(44,178,255,0), var(--cyan) 55%, var(--blue));
+  transform: translateX(-100%); opacity: 0; pointer-events: none;
+}
+.wipe[data-from="right"] .wiper {
+  left: auto; right: 0; transform: translateX(100%);
+  background: linear-gradient(270deg, rgba(44,178,255,0), var(--cyan) 55%, var(--blue));
+}
+.wipe.in .wiper { animation: wiperL 1.1s cubic-bezier(.77,0,.18,1) var(--d, 0ms) both; }
+.wipe.in[data-from="right"] .wiper { animation-name: wiperR; }
+@keyframes wiperL { 0% { left: 0; opacity: 1; } 82% { left: 100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes wiperR { 0% { right: 0; opacity: 1; } 82% { right: 100%; opacity: 1; } 100% { right: 100%; opacity: 0; } }
+
+/* Industries tiles: wipe, settle from a zoom, then the label slides up */
+.industry.wipe img { transform: scale(1.3); transition: transform 1.6s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
+.industry.wipe.in img { transform: scale(1); }
+.industry.wipe.in:hover img { transform: scale(1.07); transition: transform .5s ease; }
+.industry.wipe figcaption { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; transition-delay: calc(var(--d, 0ms) + .75s); }
+.industry.wipe.in figcaption { opacity: 1; transform: none; }
+.industry figcaption::before {
+  content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; margin-bottom: 8px;
+  background: var(--cyan); transition: width .35s ease;
+}
+.industry:hover figcaption::before { width: 56px; }
+.industry-grid { padding-bottom: 30px; }
+.industry { will-change: transform; }
+
+/* Banner grows out from the centre */
+.grow { clip-path: inset(0 50% 0 50% round 999px); transition: clip-path 1s cubic-bezier(.77,0,.18,1); }
+.grow.in { clip-path: inset(0 0 0 0 round 999px); }
+
+/* Process steps: number badge pops after the photo is uncovered */
+.steps li.reveal .num { transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--d, 0ms) + .8s); }
+.steps li.reveal.in .num { transform: none; }
+
+/* Packaging formats: product shot pops in */
+.pack.reveal img { opacity: 0; transform: scale(.8) rotate(-5deg); transition: opacity .7s ease, transform .9s cubic-bezier(.3,1.4,.5,1); transition-delay: calc(var(--d, 0ms) + .25s); }
+.pack.reveal.in img { opacity: 1; transform: none; }
+
+/* Quality checks: tick pops in */
+.checks li.reveal::before { transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--d, 0ms) + .35s); }
+.checks li.reveal.in::before { transform: none; }
+
+/* Partner path: the three stages light up in order */
+.path.reveal { transform: none; }
+.path.reveal div { opacity: 0; transform: translateX(-24px); transition: opacity .5s ease, transform .5s ease; }
+.path.reveal div:nth-child(2) { transition-delay: .3s; }
+.path.reveal div:nth-child(3) { transition-delay: .6s; }
+.path.reveal.in div { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero-inner > div > *, .page-hero-side { animation: none; opacity: 1; }
+  .wipe, .grow { clip-path: none; transition: none; }
+  .wiper { display: none; }
+  .industry.wipe img, .industry.wipe figcaption, .steps li.reveal .num, .pack.reveal img, .checks li.reveal::before, .path.reveal div, .reveal .eyebrow::before { opacity: 1; transform: none; transition: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-title .ln > span, .hero .eyebrow, .hero .lead, .hero-cta, .hero-facts { animation: none; opacity: 1; transform: none; }
   .pin-media img, .pin-steps li, .pin-steps p { transition: none; }

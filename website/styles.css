@@ -754,3 +754,7 @@ p { margin: 0 0 1em; }
   .site-header.away { transform: none; }
   .product.pop, .quick-view[open] { animation: none; }
 }
+
+/* Footer credit */
+.footer-bottom .credit { color: rgba(255,255,255,.6); }
+.footer-bottom .credit b { color: #fff; font-weight: 600; }
